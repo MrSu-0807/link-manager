@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>链接收藏夹 - Link Manager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h1>📚 链接收藏夹</h1>
+            </div>
+            
+            <div class="sidebar-actions">
+                <button class="btn btn-primary" id="addLinkBtn">
+                    <span>➕</span> 添加链接
+                </button>
+                <button class="btn btn-secondary" id="addDocBtn">
+                    <span>📄</span> 上传文档
+                </button>
+            </div>
+
+            <div class="folder-section">
+                <div class="section-header">
+                    <h3>📁 文件夹</h3>
+                    <button class="icon-btn" id="addFolderBtn" title="新建文件夹">+</button>
+                </div>
+                <div class="folder-list" id="folderList">
+                    <div class="folder-item active" data-folder-id="all">
+                        <span class="folder-icon">📂</span>
+                        <span class="folder-name">全部内容</span>
+                        <span class="folder-count" id="allCount">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tag-section">
+                <div class="section-header">
+                    <h3>🏷️ 标签</h3>
+                    <button class="icon-btn" id="addTagBtn" title="新建标签">+</button>
+                </div>
+                <div class="tag-list" id="tagList"></div>
+            </div>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-outline" id="exportBtn">
+                    <span>📤</span> 导出数据
+                </button>
+                <button class="btn btn-outline" id="importBtn">
+                    <span>📥</span> 导入数据
+                </button>
+                <input type="file" id="importFile" accept=".json" style="display: none;">
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <div class="toolbar">
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="搜索链接、文档...">
+                    <button class="search-btn">🔍</button>
+                </div>
+                <div class="view-toggle">
+                    <button class="view-btn active" data-view="grid">▦</button>
+                    <button class="view-btn" data-view="list">☰</button>
+                </div>
+            </div>
+
+            <div class="breadcrumb" id="breadcrumb">
+                <span>全部内容</span>
+            </div>
+
+            <div class="content-area" id="contentArea">
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">📭</div>
+                    <h3>暂无内容</h3>
+                    <p>点击"添加链接"或"上传文档"开始收藏</p>
+                </div>
+                <div class="items-grid" id="itemsGrid"></div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal" id="linkModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">添加链接</h2>
+                <button class="close-btn" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="linkForm">
+                    <div class="form-group">
+                        <label for="linkUrl">链接地址 *</label>
+                        <input type="url" id="linkUrl" required placeholder="https://...">
+                    </div>
+                    <div class="form-group">
+                        <label for="linkTitle">标题 *</label>
+                        <input type="text" id="linkTitle" required placeholder="输入标题">
+                    </div>
+                    <div class="form-group">
+                        <label for="linkDesc">描述</label>
+                        <textarea id="linkDesc" placeholder="简短描述（可选）"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="linkCover">封面图片URL</label>
+                        <input type="url" id="linkCover" placeholder="https://... (可选)">
+                    </div>
+                    <div class="form-group">
+                        <label for="linkType">类型</label>
+                        <select id="linkType">
+                            <option value="wechat">微信文章</option>
+                            <option value="xiaohongshu">小红书</option>
+                            <option value="other">其他链接</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="linkFolder">所属文件夹</label>
+                        <select id="linkFolder">
+                            <option value="">无文件夹</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="linkTags">标签（逗号分隔）</label>
+                        <input type="text" id="linkTags" placeholder="标签1, 标签2">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelBtn">取消</button>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="folderModal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2 id="folderModalTitle">新建文件夹</h2>
+                <button class="close-btn" id="closeFolderModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="folderForm">
+                    <div class="form-group">
+                        <label for="folderName">文件夹名称 *</label>
+                        <input type="text" id="folderName" required placeholder="输入文件夹名称">
+                    </div>
+                    <div class="form-group">
+                        <label for="parentFolder">父文件夹</label>
+                        <select id="parentFolder">
+                            <option value="">无（顶级文件夹）</option>
+                        </select>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelFolderBtn">取消</button>
+                        <button type="submit" class="btn btn-primary">创建</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="tagModal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h2>新建标签</h2>
+                <button class="close-btn" id="closeTagModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="tagForm">
+                    <div class="form-group">
+                        <label for="tagName">标签名称 *</label>
+                        <input type="text" id="tagName" required placeholder="输入标签名称">
+                    </div>
+                    <div class="form-group">
+                        <label for="tagColor">标签颜色</label>
+                        <div class="color-picker">
+                            <input type="radio" name="tagColor" value="#3498db" id="color1" checked>
+                            <label for="color1" style="background: #3498db"></label>
+                            <input type="radio" name="tagColor" value="#e74c3c" id="color2">
+                            <label for="color2" style="background: #e74c3c"></label>
+                            <input type="radio" name="tagColor" value="#2ecc71" id="color3">
+                            <label for="color3" style="background: #2ecc71"></label>
+                            <input type="radio" name="tagColor" value="#f39c12" id="color4">
+                            <label for="color4" style="background: #f39c12"></label>
+                            <input type="radio" name="tagColor" value="#9b59b6" id="color5">
+                            <label for="color5" style="background: #9b59b6"></label>
+                            <input type="radio" name="tagColor" value="#1abc9c" id="color6">
+                            <label for="color6" style="background: #1abc9c"></label>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancelTagBtn">取消</button>
+                        <button type="submit" class="btn btn-primary">创建</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="context-menu" id="contextMenu">
+        <div class="context-menu-item" data-action="edit">✏️ 编辑</div>
+        <div class="context-menu-item" data-action="move">📁 移动到...</div>
+        <div class="context-menu-item" data-action="delete">🗑️ 删除</div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="db.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
